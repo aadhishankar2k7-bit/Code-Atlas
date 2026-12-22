@@ -1,0 +1,33 @@
+# Local downloads and source snapshots
+*.atlas
+*.exe
+*.zip
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Python and tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.spec
+*.egg-info/
+node_modules/
+
+# Local editor and OS files
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini

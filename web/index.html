@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Code Atlas</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="graph.css" />
+    <link rel="stylesheet" href="studio.css" />
+    <link rel="stylesheet" href="walkthrough.css" />
+    <link rel="stylesheet" href="themes.css" />
+    <script src="vendor/d3.min.js" defer></script>
+    <script src="vendor/dagre.min.js" defer></script>
+    <script src="vendor/lucide.min.js" defer></script>
+    <script src="vendor/prism-core.min.js" data-manual defer></script>
+    <script src="vendor/prism-python.min.js" defer></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header id="toolbar">
+      <div class="brand"><img src="mark.svg" width="24" height="24" alt="" />Code Atlas</div>
+      <nav id="views" aria-label="Graph view">
+        <button data-view="project" title="Project · 1">Project</button>
+        <button data-view="architecture" title="Architecture · 2" aria-pressed="true">
+          Architecture
+        </button>
+        <button data-view="flow" title="Control flow · 3">Flow</button>
+        <button data-view="data" title="Data flow · 4">Data Flow</button>
+        <button data-view="syntax" title="Syntax tree · 5">Syntax</button>
+      </nav>
+      <div class="right-tools">
+        <button id="commands" title="Command palette (Ctrl+P)">
+          <i data-lucide="command"></i>
+        </button>
+        <button id="search" title="Search files and nodes (Ctrl+K)">
+          <i data-lucide="search"></i><span>Search</span><kbd>Ctrl K</kbd>
+        </button>
+        <button class="primary" id="import" aria-haspopup="menu">
+          Import<i data-lucide="chevron-down" class="small"></i>
+        </button>
+      </div>
+    </header>
+
+    <div id="strip">
+      <div id="tabs"></div>
+      <button id="add-tab" title="Open another project"><i data-lucide="plus"></i></button>
+      <div class="spacer"></div>
+      <button id="sync" hidden title="Live folder options">
+        <i data-lucide="refresh-cw"></i><span>Live</span>
+      </button>
+      <button id="git" title="Git changes">
+        <i data-lucide="git-branch"></i><span>Changes</span>
+      </button>
+      <button id="health" title="Code health">
+        <i data-lucide="activity"></i><span>Health</span>
+      </button>
+      <button id="packages" title="Dependencies">
+        <i data-lucide="package"></i><span>Dependencies</span>
+      </button>
+      <button id="bookmarks" title="Bookmarks and notes"><i data-lucide="bookmark"></i></button>
+      <i class="rule"></i>
+      <button id="save-space" title="Save workspace (Ctrl+S)"><i data-lucide="save"></i></button>
+      <button id="export" title="Export graph">
+        <i data-lucide="download"></i><span>Export</span>
+      </button>
+      <button id="settings" title="Appearance"><i data-lucide="settings-2"></i></button>
+    </div>
+    <main>
+      <aside id="left">
+        <div class="panel-title">
+          <h2>Explorer</h2>
+          <button id="fold" title="Collapse folders"><i data-lucide="copy-minus"></i></button>
+          <button id="hide-left" title="Hide explorer">
+            <i data-lucide="panel-left-close"></i>
+          </button>
+        </div>
+        <div id="tree"></div>
+        <div id="legend"></div>
+        <div class="resizer" id="resize-left"></div>
+      </aside>
+
+      <div id="workspace">
+        <section id="canvas" aria-label="Interactive graph">
+          <svg
+            id="stage"
+            role="group"
+            aria-label="Drag nodes to move. Scroll to zoom. Drag the background to pan."
+          >
+            <defs></defs>
+            <g class="world">
+              <g class="edges"></g>
+              <g class="nodes"></g>
+            </g>
+          </svg>
+          <div class="canvas-tools">
+            <button class="tile" id="show-left" title="Show explorer">
+              <i data-lucide="panel-left-open"></i>
+            </button>
+            <button class="tile" id="back" title="Back (Alt+Left)" hidden>
+              <i data-lucide="arrow-left"></i>
+            </button>
+            <button class="tile" id="scope" hidden></button>
+            <button class="tile" id="up" title="Parent syntax node" hidden>
+              <i data-lucide="corner-left-up"></i>Up
+            </button>
+            <button class="tile" id="prev" title="Previous children" hidden>
+              <i data-lucide="chevron-left"></i>
+            </button>
+            <button class="tile" id="next" title="More children" hidden>
+              <i data-lucide="chevron-right"></i>
+            </button>
+            <button class="tile" id="filter" title="Filter nodes">
+              <i data-lucide="list-filter"></i><span>Filters</span>
+            </button>
+            <button class="tile" id="group" title="Group related nodes">
+              <i data-lucide="group"></i><span>Group</span>
+            </button>
+            <div class="spacer"></div>
+            <button class="tile" id="walk" title="Walk through this flow" hidden>
+              <i data-lucide="play"></i><span>Walk through</span>
+            </button>
+            <button class="tile" id="layout" title="Auto layout (L)">
+              <i data-lucide="layout-grid"></i><span>Auto layout</span>
+            </button>
+            <button class="tile" id="show-right" title="Show inspector">
+              <i data-lucide="panel-right-open"></i>
+            </button>
+          </div>
+          <button id="lens" hidden></button>
+          <div id="empty" hidden></div>
+          <div id="zoom" class="tile">
+            <button id="out" title="Zoom out (−)"><i data-lucide="minus"></i></button>
+            <button id="percent" title="Zoom to 100%">100%</button>
+            <button id="in" title="Zoom in (+)"><i data-lucide="plus"></i></button>
+            <span></span>
+            <button id="reset" title="Reset view (F)"><i data-lucide="scan"></i></button>
+            <span></span>
+            <button id="deep" title="Zoom through folders, files and functions">
+              <i data-lucide="layers"></i>
+            </button>
+            <button id="drill" title="Go deeper (])">
+              <i data-lucide="corner-right-down"></i>
+            </button>
+          </div>
+          <svg id="mini" role="img" aria-label="Minimap. Click or drag to navigate."></svg>
+          <div id="notice" role="status" hidden></div>
+        </section>
+        <section id="editor" hidden>
+          <div id="split"></div>
+          <header>
+            <strong id="editing" class="clip"></strong><small id="edit-status"></small>
+            <div class="spacer"></div>
+            <button id="undo-draft" title="Revert to imported source">Revert</button>
+            <button id="save-file" title="Download edited copy">
+              <i data-lucide="download"></i>Save copy
+            </button>
+            <button id="close-editor" title="Close editor"><i data-lucide="x"></i></button>
+          </header>
+          <div id="text-pane">
+            <pre id="lines"></pre>
+            <div id="edit-area">
+              <pre id="edit-colors" aria-hidden="true"></pre>
+              <textarea
+                id="buffer"
+                spellcheck="false"
+                wrap="off"
+                aria-label="Source editor"
+              ></textarea>
+            </div>
+          </div>
+        </section>
+      </div>
+      <aside id="right">
+        <div class="panel-title">
+          <h2>Inspector</h2>
+          <button id="focus-node" title="Focus dependency chain">
+            <i data-lucide="focus"></i>
+          </button>
+          <button id="impact" title="Show upstream impact">
+            <i data-lucide="git-pull-request"></i>
+          </button>
+          <button id="note" title="Bookmark or add note">
+            <i data-lucide="bookmark-plus"></i>
+          </button>
+          <button id="hide-right" title="Hide inspector">
+            <i data-lucide="panel-right-close"></i>
+          </button>
+        </div>
+        <section id="steps" hidden></section>
+        <article id="inspector"></article>
+        <div class="resizer" id="resize-right"></div>
+      </aside>
+    </main>
+
+    <footer>
+      <button id="runtime" title="Browse language support" aria-label="Browse language support">
+        Languages</button
+      ><span id="status">Analyzing…</span>
+      <span class="divider"></span>
+      <span id="totals"></span>
+      <button id="warnings" hidden></button>
+      <div class="spacer"></div>
+      <button id="map-toggle" title="Toggle minimap (M)"><i data-lucide="map"></i></button>
+      <button id="help"><i data-lucide="keyboard"></i><span>Shortcuts</span></button>
+    </footer>
+
+    <input hidden type="file" id="files" multiple />
+    <input hidden type="file" id="folder" webkitdirectory multiple />
+    <input hidden type="file" id="restore" accept=".atlas" />
+    <div id="menu" hidden></div>
+    <dialog id="modal" aria-labelledby="dialog-title"></dialog>
+  </body>
+</html>

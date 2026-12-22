@@ -1,0 +1,109 @@
+#steps {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  max-height: min(42%, 360px);
+  background: var(--bg);
+  border-bottom: 1px solid var(--stroke);
+}
+#steps .walk-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 10px;
+}
+.walk-controls small {
+  margin-left: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.walk-state {
+  overflow: auto;
+  padding: 0 16px 12px;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+.walk-label {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 500;
+}
+.walk-values {
+  margin: 8px 0 0;
+  font: 11.5px/1.55 var(--mono);
+}
+.walk-pair {
+  display: grid;
+  grid-template-columns: minmax(45px, 24%) 1fr;
+  gap: 10px;
+  border-top: 1px solid var(--stroke);
+  padding: 6px 0;
+}
+.walk-pair dt {
+  color: var(--sub);
+}
+.walk-pair dd {
+  margin: 0;
+}
+.walk-pair.updated dt,
+.walk-pair.updated dd {
+  color: #85cca8;
+}
+.walk-branch {
+  width: 100%;
+  margin-top: 6px;
+  color: var(--fg);
+  justify-content: space-between;
+  background: var(--panel);
+  border: 1px solid var(--stroke);
+  padding: 7px 9px;
+}
+.walk-branch small {
+  color: var(--sub);
+  font: 11px var(--mono);
+}
+#walk-result {
+  margin: 10px 0;
+  color: var(--fg);
+}
+#walk-result code {
+  display: block;
+  margin-top: 5px;
+  color: #85cca8;
+  font: 12px/1.55 var(--mono);
+}
+#walk-result.walk-stopped,
+#walk-error {
+  color: #e2b67c;
+}
+.walk-hint,
+#walk-error {
+  padding: 14px 18px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.walk-hint {
+  color: var(--sub);
+}
+#walk-error:empty {
+  display: none;
+}
+#walk-inputs {
+  resize: vertical;
+  height: min(32vh, 300px);
+  background: var(--bg);
+  color: var(--fg);
+}
+#stage .wire.walk-path .path {
+  stroke-width: 3.1px;
+  opacity: 1;
+}
+[data-theme="paper"] .walk-pair.updated dt,
+[data-theme="paper"] .walk-pair.updated dd,
+[data-theme="paper"] #walk-result code {
+  color: #16704a;
+}
+[data-theme="paper"] #walk-result.walk-stopped,
+[data-theme="paper"] #walk-error {
+  color: #915012;
+}

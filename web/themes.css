@@ -1,0 +1,398 @@
+/* Graphite uses the original editor colors. The other palettes share the
+   same elevation, hierarchy and selection rules. */
+:root[data-theme="midnight"] {
+  color-scheme: dark;
+  --bg: #0d1420;
+  --panel: #121b2a;
+  --raised: #1a2639;
+  --hover: #213049;
+  --stroke: #273750;
+  --fg: #e8eef8;
+  --sub: #a6b6cd;
+  --muted: #8c9bb1;
+  --accent: #95bffc;
+  --tint: #223554;
+  --dot: #25334a;
+  --node-edge: #425573;
+  --node-hover: #809bbd;
+  --node-quiet: #151f30;
+  --node-chosen: #1d3150;
+  --secondary: #c5d0e0;
+  --warning: #edbe80;
+  --scroll: #435578;
+}
+:root[data-theme="paper"] {
+  color-scheme: light;
+  --bg: #f4f5f6;
+  --panel: #fdfdfd;
+  --raised: #ffffff;
+  --hover: #e8ebf0;
+  --stroke: #dcdee4;
+  --fg: #191f29;
+  --sub: #505a69;
+  --muted: #68707e;
+  --accent: #225cbe;
+  --tint: #e4edfb;
+  --dot: #cfd3da;
+  --node-edge: #aeb7c4;
+  --node-hover: #58667d;
+  --node-quiet: #fbfcfd;
+  --node-chosen: #edf4ff;
+  --secondary: #333e50;
+  --warning: #944a07;
+  --scroll: #bcc2cd;
+}
+:root[data-theme]:not([data-theme="graphite"]) {
+  & * {
+    scrollbar-color: var(--scroll) transparent;
+  }
+  & h2,
+  & .smallcaps,
+  & .brand,
+  & .section-title h3,
+  & #tree button.selected,
+  & button:hover,
+  & #zoom #percent {
+    color: var(--fg);
+  }
+  & button:active,
+  & .line.focus,
+  & .tile.on {
+    background: var(--tint);
+  }
+  & button.primary {
+    background: var(--fg);
+    color: var(--panel);
+  }
+  & button.primary:hover {
+    background: var(--secondary);
+    color: var(--panel);
+  }
+  & kbd,
+  & #menu hr,
+  & footer .divider {
+    border-color: var(--stroke);
+  }
+  & #views button[aria-pressed="true"]::after {
+    background: var(--fg);
+  }
+  & #zoom span,
+  & #tree .branch::before {
+    background: var(--stroke);
+  }
+  & #tree button:not(.active, .root, .selected),
+  & #legend button.item,
+  & .code,
+  & .connections .link,
+  & #menu button,
+  & .results button,
+  & dialog .help p,
+  & .tile,
+  & #zoom button {
+    color: var(--secondary);
+  }
+  & #tree .lucide-folder,
+  & #tree .lucide-folder-open,
+  & #tree .lucide-file-code-2,
+  & .intro p,
+  & #status,
+  & .language-list > div > small,
+  & .labels span {
+    color: var(--sub);
+  }
+  & #tree .lucide-triangle-alert,
+  & #warnings,
+  & .detail-row small {
+    color: var(--warning);
+  }
+  & .ln {
+    color: var(--muted);
+  }
+  & .code,
+  & dialog textarea,
+  & dialog input:not([type="color"]),
+  & .paste-head select {
+    background: var(--bg);
+  }
+  & #menu,
+  & dialog,
+  & #notice,
+  & #empty {
+    background: var(--raised);
+    color: var(--fg);
+    border-color: var(--stroke);
+    box-shadow: 0 12px 42px #060c181c;
+  }
+  & #menu button:hover,
+  & .results button:hover,
+  & .results button.current {
+    background: var(--hover);
+  }
+  & #canvas {
+    background-color: var(--bg);
+    background-image: radial-gradient(circle, var(--dot) 0.8px, transparent 1px);
+  }
+  & #mini {
+    background: var(--panel);
+    border-color: var(--stroke);
+  }
+  & .node-content,
+  & .collapse {
+    color: var(--fg);
+    border-color: var(--node-edge);
+    background: var(--raised);
+  }
+  & .node.neighbor:not(.selected) .node-content {
+    border-color: var(--node-edge);
+  }
+  & .world.active .node:not(.neighbor) .node-content {
+    color: var(--sub);
+    background: var(--node-quiet);
+    border-color: var(--stroke);
+  }
+  & .world.active .node:not(.neighbor) .labels span {
+    color: var(--muted);
+  }
+  & .world .node:not(.selected) .node-content:is(:hover, :focus-visible) {
+    border-color: var(--node-hover);
+  }
+  & .node.selected .node-content {
+    background: var(--node-chosen);
+    border-color: var(--accent);
+  }
+  & .node.selected .labels span {
+    color: var(--sub);
+  }
+  & .collapse:hover {
+    background: var(--hover);
+    border-color: var(--accent);
+  }
+  & .node .port {
+    fill: var(--panel);
+    stroke: var(--node-hover);
+  }
+  & .node.selected .port {
+    stroke: var(--accent);
+  }
+  & .tag rect {
+    fill: var(--panel);
+    stroke: var(--stroke);
+  }
+  & .tag[data-kind="defines"],
+  & .tag[data-kind="imports"],
+  & .tag[data-kind="inherits"] {
+    fill: var(--secondary);
+  }
+  & .tile.on,
+  & #zoom button.on {
+    color: var(--accent);
+  }
+}
+:root[data-theme="paper"] {
+  & .brand img {
+    filter: invert(1);
+  }
+  & dialog::backdrop {
+    background: #2833493d;
+  }
+  & #mini .mapnode {
+    opacity: 0.72;
+  }
+  & #mini .mapnode[opacity="1"] {
+    fill: var(--accent);
+    opacity: 1;
+  }
+  & #mini .viewport {
+    fill: #295aaf0d;
+    stroke: #4872ac99;
+  }
+  & .uncertain {
+    background: #bd681a;
+  }
+  & .token.keyword {
+    color: #7538a5;
+  }
+  & .token.function,
+  & .token.class-name {
+    color: #1e58a1;
+  }
+  & .token.string,
+  & .token.triple-quoted-string {
+    color: #246139;
+  }
+  & .token.comment {
+    color: #637086;
+  }
+  & .token.number,
+  & .token.boolean,
+  & .token.builtin {
+    color: #984113;
+  }
+  & .token.operator,
+  & .token.punctuation {
+    color: #444d5b;
+  }
+}
+
+/* Native color inputs keep the operating system's keyboard and color tools. */
+.appearance .scheme-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 18px 20px 20px;
+  gap: 12px;
+  border-bottom: 1px solid var(--stroke);
+}
+.scheme-options button {
+  gap: 9px;
+  justify-content: flex-start;
+  border: 1px solid var(--stroke);
+  padding: 10px;
+  font-size: 12.5px;
+}
+.scheme-options button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+.scheme-options button svg {
+  margin-left: auto;
+  color: var(--accent);
+}
+.scheme-options button[aria-pressed="false"] svg {
+  visibility: hidden;
+}
+.scheme-options .sample {
+  display: flex;
+  flex-shrink: 0;
+  align-items: stretch;
+  border-radius: 3px;
+  overflow: hidden;
+  border: 1px solid #9097a161;
+  width: 26px;
+  height: 18px;
+  background: #101011;
+}
+.sample i:first-child {
+  width: 8px;
+  background: #2b2b30;
+}
+.sample i:last-child {
+  width: 7px;
+  height: 5px;
+  align-self: center;
+  margin-left: 5px;
+  background: #abc2fa;
+  border-radius: 1px;
+}
+[data-theme-id="midnight"] .sample {
+  background: #0d1420;
+}
+[data-theme-id="midnight"] i:first-child {
+  background: #293e61;
+}
+[data-theme-id="midnight"] i:last-child {
+  background: #94c9ff;
+}
+[data-theme-id="paper"] .sample {
+  background: #fff;
+}
+[data-theme-id="paper"] i:first-child {
+  background: #dce1ea;
+}
+[data-theme-id="paper"] i:last-child {
+  background: #245fbd;
+}
+.scheme-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 15px 8px 20px;
+}
+.scheme-heading h3 {
+  font-size: 13px;
+}
+.scheme-heading button {
+  font-size: 12px;
+}
+.color-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 24px;
+  overflow: auto;
+  max-height: min(48vh, 460px);
+  padding: 0 18px 8px 20px;
+}
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-bottom: 1px solid var(--stroke);
+  height: 35px;
+}
+.color-row label {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.color-row input[type="color"] {
+  background: none;
+  padding: 0;
+  margin-left: auto;
+  width: 29px;
+  height: 18px;
+  cursor: pointer;
+  border-radius: 3px;
+  border: 1px solid #92969f66;
+}
+.color-row input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.color-row input::-webkit-color-swatch {
+  border: none;
+  border-radius: 2px;
+}
+.color-row button {
+  padding: 4px;
+}
+.color-row button:disabled {
+  visibility: hidden;
+}
+.color-row button svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+@media (max-width: 530px) {
+  .appearance .scheme-options {
+    padding: 14px;
+    gap: 6px;
+  }
+  .scheme-options button {
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 3px;
+    font-size: 12px;
+  }
+  .scheme-options button svg {
+    display: none !important;
+  }
+  .color-grid {
+    padding: 0 12px 10px;
+    column-gap: 16px;
+  }
+  .color-row label {
+    gap: 6px;
+  }
+  .color-row input[type="color"] {
+    width: 22px;
+  }
+}
+@media (max-width: 410px) {
+  .color-grid {
+    grid-template-columns: 1fr;
+  }
+  .scheme-options .sample {
+    display: none;
+  }
+}

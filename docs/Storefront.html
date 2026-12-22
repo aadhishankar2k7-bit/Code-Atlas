@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-b4174a0332c8bd9a1f528e4e6c13b3ca'; script-src 'nonce-b4174a0332c8bd9a1f528e4e6c13b3ca'; base-uri 'none'; form-action 'none'">
+<title>storefront · Architecture</title>
+<style nonce="b4174a0332c8bd9a1f528e4e6c13b3ca">
+body{margin:0;background:rgb(16, 16, 17);color:rgb(236, 236, 239);font:14px Segoe UI,Arial,sans-serif;height:100dvh;display:flex;flex-direction:column}
+header{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid #8885}
+strong,output{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+output{font-size:12px;opacity:.8;margin:0 auto}
+button{font:inherit;color:inherit;background:none;border:none;border-radius:4px;cursor:pointer;padding:6px 10px}
+button:hover{background:#8883}
+main{min-height:0;flex:1}
+main>svg{width:100%;height:100%;display:block;user-select:none;cursor:grab;touch-action:none}
+main>svg:active{cursor:grabbing}
+.node{cursor:pointer;outline:none}
+.node[aria-pressed="true"] .face,.node:focus-visible .face,.node:hover .face{stroke:rgb(162, 191, 245);stroke-width:3}
+main>svg:has(.node[aria-pressed="true"]) .wire:not(.muted){stroke-width:2.5}
+.muted{opacity:.24}
+@media(max-width:700px){header{flex-wrap:wrap;gap:4px}strong{flex:1}output{order:1;width:100%}}
+</style></head>
+<body><header><strong>storefront · Architecture</strong><output></output>
+<button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button>
+<button id="fit">Fit</button></header><main><svg xmlns="http://www.w3.org/2000/svg" width="1092" height="672" viewBox="-42 -42 1092 672" font-family="Segoe UI,Arial,sans-serif"><defs><marker id="arrow-normal" viewBox="0 -5 10 10" refX="9" refY="0" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,-4L9,0L0,4Z" fill="#74757e"/></marker><marker id="arrow-active" viewBox="0 -5 10 10" refX="9" refY="0" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,-4L9,0L0,4Z" fill="#94b6ee"/></marker><marker id="arrow-incoming" viewBox="0 -5 10 10" refX="9" refY="0" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,-4L9,0L0,4Z" fill="#b3bfce"/></marker><marker id="arrow-true" viewBox="0 -5 10 10" refX="9" refY="0" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,-4L9,0L0,4Z" fill="#67d5ac"/></marker><marker id="arrow-false" viewBox="0 -5 10 10" refX="9" refY="0" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,-4L9,0L0,4Z" fill="#e39b82"/></marker><marker id="arrow-back" viewBox="0 -5 10 10" refX="9" refY="0" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,-4L9,0L0,4Z" fill="#be9bf7"/></marker><marker id="arrow-iterate" viewBox="0 -5 10 10" refX="9" refY="0" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,-4L9,0L0,4Z" fill="#bca1ee"/></marker><marker id="arrow-done" viewBox="0 -5 10 10" refX="9" refY="0" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,-4L9,0L0,4Z" fill="#edbd77"/></marker><marker id="arrow-modifies" viewBox="0 -5 10 10" refX="9" refY="0" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,-4L9,0L0,4Z" fill="#eeb679"/></marker><marker id="arrow-defines" viewBox="0 -5 10 10" refX="9" refY="0" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,-4L9,0L0,4Z" fill="#8ebab1"/></marker><marker id="arrow-reads" viewBox="0 -5 10 10" refX="9" refY="0" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,-4L9,0L0,4Z" fill="#82b4eb"/></marker></defs><rect x="-42" y="-42" width="1092" height="672" fill="rgb(16, 16, 17)"/><g id="diagram"><path class="wire" d="M739.5,331 C780.905,331 782.595,257 824,257" fill="none" stroke="rgb(116, 117, 126)" stroke-width="1.5" stroke-dasharray="5px, 4px" opacity="1" marker-end="url(#arrow-normal)" data-from="3" data-to="4"/><path class="wire" d="M739.5,331 C780.905,331 782.595,405 824,405" fill="none" stroke="rgb(116, 117, 126)" stroke-width="1.5" stroke-dasharray="5px, 4px" opacity="1" marker-end="url(#arrow-normal)" data-from="3" data-to="5"/><path class="wire" d="M478.5,257 C518.19,257 519.81,183 559.5,183" fill="none" stroke="#74757e" stroke-width="1.5" stroke-dasharray="none" opacity="1" marker-end="url(#arrow-normal)" data-from="0" data-to="6"/><path class="wire" d="M478.5,257 C518.19,257 519.81,35 559.5,35" fill="none" stroke="#74757e" stroke-width="1.5" stroke-dasharray="none" opacity="1" marker-end="url(#arrow-normal)" data-from="0" data-to="7"/><path class="wire" d="M478.5,257 C518.19,257 519.81,331 559.5,331" fill="none" stroke="#74757e" stroke-width="1.5" stroke-dasharray="none" opacity="1" marker-end="url(#arrow-normal)" data-from="0" data-to="3"/><path class="wire" d="M478.5,257 C518.19,257 519.81,553 559.5,553" fill="none" stroke="#74757e" stroke-width="1.5" stroke-dasharray="none" opacity="1" marker-end="url(#arrow-normal)" data-from="0" data-to="9"/><path class="wire" d="M188,183 C234.06,183 235.94,257 282,257" fill="none" stroke="#74757e" stroke-width="1.5" stroke-dasharray="none" opacity="1" marker-end="url(#arrow-normal)" data-from="1" data-to="0"/><path class="wire" d="M201,331 C240.69,331 242.31,257 282,257" fill="none" stroke="#74757e" stroke-width="1.5" stroke-dasharray="none" opacity="1" marker-end="url(#arrow-normal)" data-from="2" data-to="0"/><path class="wire" d="M739.5,35 C780.905,35 782.595,35 824,35" fill="none" stroke="rgb(116, 117, 126)" stroke-width="1.5" stroke-dasharray="none" opacity="1" marker-end="url(#arrow-normal)" data-from="7" data-to="8"/><path class="wire" d="M739.5,553 C779.19,553 780.81,553 820.5,553" fill="none" stroke="rgb(116, 117, 126)" stroke-width="1.5" stroke-dasharray="none" opacity="1" marker-end="url(#arrow-normal)" data-from="9" data-to="10"/><g transform="translate(781.75,293.9999694824219)" class="tag" data-from="3" data-to="4"><rect width="63.1" x="-31.55" height="20" y="-10" rx="4" stroke="rgb(38, 38, 42)" fill="rgb(21, 21, 23)"/><text text-anchor="middle" dy="0.35em" fill="rgb(170, 170, 179)" font-size="13px" font-weight="550">defines</text></g><g transform="translate(781.75,368)" class="tag" data-from="3" data-to="5"><rect width="63.1" x="-31.55" height="20" y="-10" rx="4" stroke="rgb(38, 38, 42)" fill="rgb(21, 21, 23)"/><text text-anchor="middle" dy="0.35em" fill="rgb(170, 170, 179)" font-size="13px" font-weight="550">defines</text></g><g class="node" transform="translate(287 222)" data-key="0" data-initial="true" tabindex="0" role="button" aria-label="process_order"><rect class="face" width="191.5" height="70" rx="6" fill="rgb(28, 28, 31)" stroke="rgb(79, 80, 85)" stroke-width="1"/><svg viewBox="0 0 24 24" class="fx" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" x="16" y="15" width="19" height="19" color="rgb(180, 165, 219)"><path d="M15 3.7c-2.5-1.4-4.8-.6-5.4 3L7.3 17.6c-.6 3.3-2.4 4-4.8 2.7M5.5 10h8M14 13l6.5 7m0-7L14 20"/></svg><text x="45" y="32" fill="rgb(239, 239, 241)" font-size="16" font-family="Consolas,Menlo,monospace">process_order</text><text x="45" y="52" fill="rgb(171, 183, 202)" font-size="14" font-family="Segoe UI,Arial,sans-serif">checkout.py</text><circle cx="0" cy="35" r="4" stroke="rgb(162, 191, 245)" fill="rgb(21, 23, 27)" stroke-width="1.8px"/><circle cx="191.5" cy="35" r="4" stroke="rgb(162, 191, 245)" fill="rgb(21, 23, 27)" stroke-width="1.8px"/></g><g class="node" transform="translate(13 148)" data-key="1" tabindex="0" role="button" aria-label="checkout"><rect class="face" width="175" height="70" rx="6" fill="rgb(28, 28, 31)" stroke="rgb(79, 80, 85)" stroke-width="1"/><svg viewBox="0 0 24 24" class="fx" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" x="16" y="15" width="19" height="19" color="rgb(180, 165, 219)"><path d="M15 3.7c-2.5-1.4-4.8-.6-5.4 3L7.3 17.6c-.6 3.3-2.4 4-4.8 2.7M5.5 10h8M14 13l6.5 7m0-7L14 20"/></svg><text x="45" y="32" fill="rgb(239, 239, 241)" font-size="16" font-family="Consolas,Menlo,monospace">checkout</text><text x="45" y="52" fill="rgb(154, 154, 163)" font-size="14" font-family="Segoe UI,Arial,sans-serif">main.py</text><circle cx="175" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/></g><g class="node" transform="translate(0 296)" data-key="2" tabindex="0" role="button" aria-label="batch_checkout"><rect class="face" width="201" height="70" rx="6" fill="rgb(28, 28, 31)" stroke="rgb(79, 80, 85)" stroke-width="1"/><svg viewBox="0 0 24 24" class="fx" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" x="16" y="15" width="19" height="19" color="rgb(180, 165, 219)"><path d="M15 3.7c-2.5-1.4-4.8-.6-5.4 3L7.3 17.6c-.6 3.3-2.4 4-4.8 2.7M5.5 10h8M14 13l6.5 7m0-7L14 20"/></svg><text x="45" y="32" fill="rgb(239, 239, 241)" font-size="16" font-family="Consolas,Menlo,monospace">batch_checkout</text><text x="45" y="52" fill="rgb(154, 154, 163)" font-size="14" font-family="Segoe UI,Arial,sans-serif">main.py</text><circle cx="189" cy="12" r="3" fill="rgb(232, 183, 108)"/><circle cx="201" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/></g><g class="node" transform="translate(564.5 296)" data-key="3" tabindex="0" role="button" aria-label="Order"><rect class="face" width="175" height="70" rx="6" fill="rgb(28, 28, 31)" stroke="rgb(79, 80, 85)" stroke-width="1"/><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-box" x="16" y="15" color="rgb(220, 181, 132)"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><text x="45" y="32" fill="rgb(239, 239, 241)" font-size="16" font-family="Consolas,Menlo,monospace">Order</text><text x="45" y="52" fill="rgb(154, 154, 163)" font-size="14" font-family="Segoe UI,Arial,sans-serif">order.py</text><circle cx="0" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/><circle cx="175" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/></g><g class="node" transform="translate(829 222)" data-key="4" tabindex="0" role="button" aria-label="__init__"><rect class="face" width="175" height="70" rx="6" fill="rgb(28, 28, 31)" stroke="rgb(79, 80, 85)" stroke-width="1"/><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-braces" x="16" y="15" color="rgb(137, 183, 234)"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg><text x="45" y="32" fill="rgb(181, 181, 189)" font-size="16" font-family="Consolas,Menlo,monospace">__init__</text><text x="45" y="52" fill="rgb(136, 136, 145)" font-size="14" font-family="Segoe UI,Arial,sans-serif">Order · order.py</text><circle cx="0" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/></g><g class="node" transform="translate(829 370)" data-key="5" tabindex="0" role="button" aria-label="item_count"><rect class="face" width="175" height="70" rx="6" fill="rgb(28, 28, 31)" stroke="rgb(79, 80, 85)" stroke-width="1"/><svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide lucide-braces" x="16" y="15" color="rgb(137, 183, 234)"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg><text x="45" y="32" fill="rgb(181, 181, 189)" font-size="16" font-family="Consolas,Menlo,monospace">item_count</text><text x="45" y="52" fill="rgb(136, 136, 145)" font-size="14" font-family="Segoe UI,Arial,sans-serif">Order · order.py</text><circle cx="0" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/></g><g class="node" transform="translate(564.5 148)" data-key="6" tabindex="0" role="button" aria-label="in_stock"><rect class="face" width="175" height="70" rx="6" fill="rgb(28, 28, 31)" stroke="rgb(79, 80, 85)" stroke-width="1"/><svg viewBox="0 0 24 24" class="fx" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" x="16" y="15" width="19" height="19" color="rgb(180, 165, 219)"><path d="M15 3.7c-2.5-1.4-4.8-.6-5.4 3L7.3 17.6c-.6 3.3-2.4 4-4.8 2.7M5.5 10h8M14 13l6.5 7m0-7L14 20"/></svg><text x="45" y="32" fill="rgb(239, 239, 241)" font-size="16" font-family="Consolas,Menlo,monospace">in_stock</text><text x="45" y="52" fill="rgb(154, 154, 163)" font-size="14" font-family="Segoe UI,Arial,sans-serif">inventory.py</text><circle cx="0" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/></g><g class="node" transform="translate(564.5 0)" data-key="7" tabindex="0" role="button" aria-label="line_total"><rect class="face" width="175" height="70" rx="6" fill="rgb(28, 28, 31)" stroke="rgb(79, 80, 85)" stroke-width="1"/><svg viewBox="0 0 24 24" class="fx" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" x="16" y="15" width="19" height="19" color="rgb(180, 165, 219)"><path d="M15 3.7c-2.5-1.4-4.8-.6-5.4 3L7.3 17.6c-.6 3.3-2.4 4-4.8 2.7M5.5 10h8M14 13l6.5 7m0-7L14 20"/></svg><text x="45" y="32" fill="rgb(239, 239, 241)" font-size="16" font-family="Consolas,Menlo,monospace">line_total</text><text x="45" y="52" fill="rgb(154, 154, 163)" font-size="14" font-family="Segoe UI,Arial,sans-serif">pricing.py</text><circle cx="0" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/><circle cx="175" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/></g><g class="node" transform="translate(829 0)" data-key="8" tabindex="0" role="button" aria-label="discount"><rect class="face" width="175" height="70" rx="6" fill="rgb(28, 28, 31)" stroke="rgb(79, 80, 85)" stroke-width="1"/><svg viewBox="0 0 24 24" class="fx" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" x="16" y="15" width="19" height="19" color="rgb(180, 165, 219)"><path d="M15 3.7c-2.5-1.4-4.8-.6-5.4 3L7.3 17.6c-.6 3.3-2.4 4-4.8 2.7M5.5 10h8M14 13l6.5 7m0-7L14 20"/></svg><text x="45" y="32" fill="rgb(181, 181, 189)" font-size="16" font-family="Consolas,Menlo,monospace">discount</text><text x="45" y="52" fill="rgb(136, 136, 145)" font-size="14" font-family="Segoe UI,Arial,sans-serif">pricing.py</text><circle cx="0" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/></g><g class="node" transform="translate(564.5 518)" data-key="9" tabindex="0" role="button" aria-label="receipt"><rect class="face" width="175" height="70" rx="6" fill="rgb(28, 28, 31)" stroke="rgb(79, 80, 85)" stroke-width="1"/><svg viewBox="0 0 24 24" class="fx" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" x="16" y="15" width="19" height="19" color="rgb(180, 165, 219)"><path d="M15 3.7c-2.5-1.4-4.8-.6-5.4 3L7.3 17.6c-.6 3.3-2.4 4-4.8 2.7M5.5 10h8M14 13l6.5 7m0-7L14 20"/></svg><text x="45" y="32" fill="rgb(239, 239, 241)" font-size="16" font-family="Consolas,Menlo,monospace">receipt</text><text x="45" y="52" fill="rgb(154, 154, 163)" font-size="14" font-family="Segoe UI,Arial,sans-serif">receipts.py</text><circle cx="163" cy="12" r="3" fill="rgb(232, 183, 108)"/><circle cx="0" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/><circle cx="175" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/></g><g class="node" transform="translate(825.5 518)" data-key="10" tabindex="0" role="button" aria-label="format_price"><rect class="face" width="182" height="70" rx="6" fill="rgb(28, 28, 31)" stroke="rgb(79, 80, 85)" stroke-width="1"/><svg viewBox="0 0 24 24" class="fx" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" x="16" y="15" width="19" height="19" color="rgb(180, 165, 219)"><path d="M15 3.7c-2.5-1.4-4.8-.6-5.4 3L7.3 17.6c-.6 3.3-2.4 4-4.8 2.7M5.5 10h8M14 13l6.5 7m0-7L14 20"/></svg><text x="45" y="32" fill="rgb(181, 181, 189)" font-size="16" font-family="Consolas,Menlo,monospace">format_price</text><text x="45" y="52" fill="rgb(136, 136, 145)" font-size="14" font-family="Segoe UI,Arial,sans-serif">receipts.py</text><circle cx="0" cy="35" r="4" stroke="rgb(120, 120, 127)" fill="rgb(25, 25, 27)" stroke-width="1.8px"/></g></g></svg></main>
+<script nonce="b4174a0332c8bd9a1f528e4e6c13b3ca">(function viewer() {
+  const canvas = document.querySelector("main>svg");
+  const nodes = canvas.querySelectorAll(".node");
+  const links = canvas.querySelectorAll(".wire,.tag");
+  const status = document.querySelector("output");
+  const home = canvas.getAttribute("viewBox");
+  const width = canvas.viewBox.baseVal.width;
+  let drag;
+  function select(node) {
+    const key = node?.dataset.key;
+    const near = new Set([key]);
+    let incoming = 0,
+      outgoing = 0;
+    for (const link of links) {
+      const { from, to } = link.dataset;
+      const connected = from === key || to === key;
+      link.classList.toggle("muted", !!node && !connected);
+      if (connected) {
+        near.add(from);
+        near.add(to);
+        if (link.classList.contains("wire")) {
+          if (from === key) outgoing++;
+          if (to === key) incoming++;
+        }
+      }
+    }
+    for (const entry of nodes) {
+      entry.classList.toggle("muted", !!node && !near.has(entry.dataset.key));
+      entry.setAttribute("aria-pressed", String(entry === node));
+    }
+    status.textContent = node
+      ? `${node.getAttribute("aria-label")}   ·   ${incoming} in   ·   ${outgoing} out`
+      : "Drag to pan   ·   Scroll to zoom   ·   Click a node to trace links";
+  }
+  function zoom(ratio, point) {
+    const b = canvas.viewBox.baseVal;
+    const step = Math.max(width / 128, Math.min(width * 4, b.width * ratio)) / b.width;
+    const x = point?.x ?? b.x + b.width / 2,
+      y = point?.y ?? b.y + b.height / 2;
+    canvas.setAttribute(
+      "viewBox",
+      [x + (b.x - x) * step, y + (b.y - y) * step, b.width * step, b.height * step].join(" "),
+    );
+  }
+  canvas.addEventListener(
+    "wheel",
+    (e) => {
+      e.preventDefault();
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(canvas.getScreenCTM().inverse());
+      zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, p);
+    },
+    { passive: false },
+  );
+  canvas.onpointerdown = (e) => {
+    if (e.button || !e.isPrimary) return;
+    drag = {
+      x: e.clientX,
+      y: e.clientY,
+      node: e.target.closest(".node"),
+      scale: canvas.getScreenCTM().a,
+      moved: false,
+    };
+    canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointermove = (e) => {
+    if (!drag || !e.isPrimary) return;
+    const dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) < 3) return;
+    const b = canvas.viewBox.baseVal;
+    b.x -= dx / drag.scale;
+    b.y -= dy / drag.scale;
+    Object.assign(drag, { x: e.clientX, y: e.clientY, moved: true });
+  };
+  canvas.onpointerup = (e) => {
+    if (!e.isPrimary) return;
+    if (drag && !drag.moved) select(drag.node);
+    drag = null;
+  };
+  canvas.onlostpointercapture = () => {
+    drag = null;
+  };
+  document.querySelector("#fit").onclick = () => canvas.setAttribute("viewBox", home);
+  document.querySelector("#plus").onclick = () => zoom(0.8);
+  document.querySelector("#minus").onclick = () => zoom(1.25);
+  document.onkeydown = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Escape") select(null);
+    if (e.key === "f") canvas.setAttribute("viewBox", home);
+    if (["+", "="].includes(e.key)) zoom(0.8);
+    if (e.key === "-") zoom(1.25);
+    if (e.target.matches(".node") && ["Enter", " "].includes(e.key)) {
+      e.preventDefault();
+      select(e.target);
+    }
+  };
+  select(canvas.querySelector("[data-initial]"));
+})();</script></body></html>

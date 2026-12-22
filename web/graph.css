@@ -1,0 +1,374 @@
+#canvas {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  overflow: hidden;
+  min-width: 0;
+  background-color: #101011;
+  background-image: radial-gradient(circle, #262629 0.8px, transparent 1px);
+  background-size: 22px 22px;
+}
+#stage {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+#stage:active {
+  cursor: grabbing;
+}
+.world .node {
+  cursor: pointer;
+}
+.node:active {
+  cursor: grabbing;
+}
+.node .mount,
+.node-content {
+  width: 100%;
+  height: 100%;
+}
+.node-content {
+  display: flex;
+  align-items: center;
+  position: relative;
+  border: 1px solid #434346;
+  border-radius: 6px;
+  background: #1c1c1f;
+  color: #efeff1;
+  gap: 9px;
+  padding: 0 15px;
+  transition:
+    border-color 0.16s,
+    background 0.16s;
+  outline: none;
+}
+.node-content:hover,
+.node-content:focus-visible {
+  border-color: #85929f;
+}
+.node .glyph {
+  width: 21px;
+  height: 21px;
+  align-self: flex-start;
+  margin-top: 14px;
+}
+.node .glyph svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+.node .labels {
+  min-width: 0;
+  flex: 1;
+}
+.labels strong,
+.labels span {
+  display: block;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.labels strong {
+  font: 16px var(--mono);
+  letter-spacing: -0.48px;
+}
+.labels span {
+  color: #9a9aa3;
+  font-size: 14px;
+  margin-top: 4px;
+}
+.node-content.compact {
+  padding: 0 12px;
+  gap: 10px;
+  border-radius: 5px;
+}
+.compact .labels strong {
+  font: 14px var(--mono);
+  letter-spacing: -0.45px;
+}
+.compact .glyph {
+  width: 20px;
+  height: 20px;
+  align-self: center;
+  margin: 0;
+}
+.compact .glyph svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+.collapse {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px;
+  background: #242428;
+  border: 1px solid #47474a;
+  border-radius: 4px;
+  opacity: 0;
+}
+.node:hover .collapse,
+.collapse:focus-visible,
+.collapse.closed {
+  opacity: 1;
+}
+.collapse svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+.collapse:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.uncertain {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e8b76c;
+}
+.node .port {
+  fill: #19191b;
+  stroke: #78787f;
+  stroke-width: 1.8px;
+  pointer-events: none;
+}
+.node.selected .port {
+  fill: #15171b;
+  stroke: var(--accent);
+}
+.node.selected .node-content {
+  border: 1.6px solid var(--accent);
+  background: #20232b;
+}
+.node.selected .labels span {
+  color: #abb7ca;
+}
+.world.active .node:not(.neighbor) .node-content {
+  background: #18181a;
+  color: #b5b5bd;
+  border-color: #333337;
+}
+.world.active .node:not(.neighbor) .labels span {
+  color: #888891;
+}
+.node.neighbor:not(.selected) .node-content {
+  border-color: #4f5055;
+}
+.wire {
+  cursor: default;
+}
+.path {
+  fill: none;
+  stroke-width: 1.5;
+  transition:
+    stroke 0.18s,
+    opacity 0.18s;
+}
+.wire.connected .path {
+  stroke-width: 1.85;
+}
+.world.active .wire:not(.connected) .path {
+  opacity: 0.72;
+}
+.wire:hover .path {
+  opacity: 1 !important;
+  stroke-width: 3;
+}
+.tag {
+  font-size: 13px;
+  font-weight: 550;
+}
+.tag rect {
+  fill: #151517;
+  stroke: #26262a;
+}
+.wire[data-kind="defines"] .path {
+  stroke-dasharray: 5 4;
+}
+.tag[data-kind="defines"],
+.tag[data-kind="imports"],
+.tag[data-kind="inherits"] {
+  fill: #aaaab3;
+}
+.tile {
+  background: var(--bg);
+  border-radius: 4px;
+  color: #b0b0b7;
+  height: 29px;
+  padding: 0 8px;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 480;
+}
+button.tile:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.tile.on {
+  color: var(--accent);
+  background: #1e2026;
+}
+.canvas-tools {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+  left: 12px;
+  right: 12px;
+  top: 10px;
+  pointer-events: none;
+}
+.canvas-tools > * {
+  pointer-events: auto;
+}
+.canvas-tools .spacer {
+  pointer-events: none;
+}
+#scope {
+  max-width: 44%;
+  min-width: 0;
+}
+#scope span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#zoom {
+  display: flex;
+  gap: 0;
+  align-items: center;
+  position: absolute;
+  bottom: 17px;
+  left: 17px;
+  padding: 0 3px;
+  height: 36px;
+}
+#zoom span {
+  height: 17px;
+  width: 1px;
+  background: #353538;
+  margin: 0 4px;
+}
+#zoom button {
+  color: #b0b0b8;
+  height: 28px;
+  width: 29px;
+}
+#zoom #percent {
+  font-size: 12px;
+  min-width: 49px;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+#mini {
+  position: absolute;
+  bottom: 17px;
+  right: 17px;
+  width: 155px;
+  height: 101px;
+  cursor: crosshair;
+  touch-action: none;
+  border: 1px solid #303033;
+  background: #161618;
+  border-radius: 5px;
+}
+#mini.hidden,
+#mini.empty {
+  display: none;
+}
+#mini .viewport {
+  fill: #a2bff50a;
+  stroke: #9dacbf85;
+  stroke-width: 1.1px;
+}
+#notice,
+#empty {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 1px solid #40454e;
+  background: #222225;
+  color: #e5e9ee;
+  border-radius: 6px;
+  box-shadow: 0 8px 20px #04060755;
+  line-height: 1.6;
+  padding: 10px 16px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#notice {
+  bottom: 75px;
+  z-index: 3;
+  max-width: 80%;
+  width: max-content;
+}
+#empty {
+  top: 46%;
+  width: max-content;
+  max-width: 78%;
+}
+#empty button {
+  color: var(--accent);
+  margin-left: 6px;
+}
+@media (max-width: 1180px) {
+  #group span {
+    display: none;
+  }
+}
+@media (max-width: 1024px) {
+  .canvas-tools button:not(#scope) span {
+    display: none;
+  }
+  .canvas-tools {
+    gap: 6px;
+  }
+  .tile {
+    padding: 0 9px;
+  }
+  #mini {
+    width: 120px;
+    height: 82px;
+  }
+}
+@media (max-height: 610px) {
+  #mini {
+    height: 62px;
+    width: 108px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+@container (max-width: 680px) {
+  .canvas-tools button:not(#scope) span {
+    display: none;
+  }
+  .canvas-tools {
+    gap: 4px;
+  }
+  .canvas-tools .tile {
+    padding: 0 7px;
+  }
+}
+@container (max-width: 470px) {
+  .canvas-tools {
+    gap: 2px;
+    left: 5px;
+    right: 5px;
+  }
+  .canvas-tools .tile {
+    padding: 0 5px;
+  }
+  #up {
+    font-size: 0;
+    gap: 0;
+  }
+}
