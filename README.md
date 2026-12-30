@@ -1,22 +1,24 @@
-# Code Atlas
+# <img src="docs/icon.png" width="31" alt=""> Code Atlas
 
 Code Atlas turns a folder, file or pasted snippet into an interactive map. All analysis runs on your computer. The [language catalog](LANGUAGES.md) lists **166 languages and formats** with syntax trees, **47** with control flow and **45** with data flow. Import and call resolution vary by language.
 
-[Run from source](#run-from-source) · [Explore the examples](#try-both-examples) · [Keyboard shortcuts](#navigate-the-graph) · [Test the app](#verification-and-development)
+[Run from source](#run-from-source) · [Explore the examples](#try-the-examples) · [Compare changes](#compare-changes) · [Keyboard shortcuts](#navigate-the-graph) · [Contribute](CONTRIBUTING.md)
 
-![Code Atlas showing two callers and four dependencies of process_order](docs/architecture.png)
+![Browse callers, step through an order, and rotate its dependency graph](docs/walkthrough.gif)
 
-Download [the interactive sample](docs/Storefront.html) and open it in a browser to try panning, zooming and tracing connections offline. See [a Python walkthrough](docs/flow.png) and [a multilingual project](docs/multilingual.png).
+Download [the interactive sample](docs/Storefront.html) and open it in a browser to try panning, zooming and tracing connections offline. Still images show the [architecture](docs/architecture.png), [Python walkthrough](docs/flow.png), [multilingual project](docs/multilingual.png) and [API explorer](docs/api.png).
 
 ## Launch on Windows
 
-If you have the Windows build, double-click **Code Atlas.exe** on 64-bit Windows. The unsigned executable includes Python, the parsers, both examples and all interface assets. It opens a desktop-style window in Microsoft Edge or Chrome, or tries your default browser. No installation or internet connection is needed.
+Double-click **Code Atlas.exe** for portable use on 64-bit Windows. The unsigned executable includes Python, the parsers, examples and interface assets. It opens a desktop-style window in Microsoft Edge or Chrome, or tries your default browser. No installation or internet connection is needed.
+
+For a Start menu shortcut, run **Code Atlas Setup.exe** and select **Install**. It installs a per-user copy in `%LOCALAPPDATA%\Programs\Code Atlas`. Close Code Atlas and run Setup again to update or uninstall. Both Windows files are unsigned.
 
 For a source checkout, follow the [Python setup](#run-from-source). The executable is excluded from version control. The Windows wheels are included for offline installs.
 
 The app uses an available port on `127.0.0.1`. It exits after about 150 seconds without contact from the window. If your browser suspended the tab and the app reports a lost connection, launch it again. **Save each project you want to keep with Ctrl+S before closing or reloading.** Tabs and edits are held in memory.
 
-## Try both examples
+## Try the examples
 
 **Python example** opens automatically. In **Architecture**, select `process_order` from `checkout.py`. Follow the two incoming calls from `main.py`, then click an outgoing connection in the inspector to jump to its source. Press **1** for **Project** to see the five imports between the six files.
 
@@ -30,7 +32,46 @@ To follow one order, select `process_order` and choose **Walk through → Start 
 
 **Import → Multilingual example** opens six files in Python, TypeScript, JavaScript and Rust. Select `cartTotal` in `client/cart.ts`. It calls `lineTotal` in `pricing.ts` and `money` in `format.js`. In **Flow**, follow the `continue` path for nonpositive prices. Press **5** for **Syntax**, then double-click the statement block to inspect its children. Use **Up** to return.
 
-The examples are parsed each time you load them. The source archive includes both in `example/` and `poly-example/`. Use **Import → Python example** to return to the first project.
+**Import → API example** opens a pair of source snippets. Choose **Explore → API explorer** and follow the dashed connection from a TypeScript request to the Python route. The solid arrow leads to a SQL call inside the handler. Select a site and choose **Inspect in project** to see it in context. Open **Explore → Duplicate bodies** to compare two pricing functions.
+
+The examples are parsed each time you load them. The source includes `example/`, `poly-example/` and the small API fixture in `web/io.js`. Use **Import → Python example** to reopen the first project.
+
+## Explore a codebase
+
+Open **Explore** or press **Ctrl+P** to find a tool. The path in the footer takes you back to a file, class or enclosing function.
+
+| Tool | How to use it |
+| --- | --- |
+| Codebase tour | Follow the architecture in breadth-first order. The tour starts at declarations with no incoming links where possible. A starting point is a reading suggestion. Runtime entry points can differ. |
+| Presentation | Start on the selected node in the visible graph. Use the arrow keys between stops or click a neighbor. Esc closes the presentation. |
+| 3D view | Drag to orbit, Shift-drag to pan, scroll to zoom and click a node to select it. **Inspect** returns to the original map. Depth groups files or separates nodes in one file. |
+| Diagram board | Pan and zoom across multiple maps. Add snapshots from open project tabs. Drag a frame to move its group, add notes or blocks and connect them manually. Double-click to rename. Dashed links are your annotations. Close the board and save the workspace to keep it. Snapshots retain their original labels when code changes. |
+| API explorer | Inspect literal fetch, axios, requests and httpx calls, common Python route decorators, Express-style routes and direct SQL calls. A dashed line indicates a unique literal path and HTTP method match. Hosts, middleware, dynamic destinations and route prefixes can change the runtime result. SQL containment is limited to recognized enclosing handlers. |
+| Duplicate bodies | Review nontrivial functions with matching normalized syntax. Identifier names and comments can differ. A match can still have distinct behavior. Python and Tree-sitter declarations with recognizable bodies are supported. |
+
+### Compare changes
+
+1. Select a function and open **Change simulator**. Edit a temporary file for any supported language. For recognized Python declarations you can also preview renaming or removal. Removal inserts `pass` to keep the surrounding block valid. Callers stay unchanged so missing links are visible.
+2. Choose **Compare**. Select a change to read its source on both sides. Green indicates additions, red removals and amber edited declarations. These are static differences. They cannot predict every runtime failure. **Open as tab** preserves the proposed copy alongside your original.
+3. To compare two projects, import them in separate tabs and use **Compare projects or functions**. Switch between files, architecture and individual functions. Matching uses file path, enclosing names, kind and occurrence order. Moves, overloads and renames can appear as removal and addition. Review the source for ambiguous cases.
+
+For history, choose **Import → Watch folder with Git** at a local repository root. **Time Machine** browses up to 80 commits reachable from HEAD. Scrub, play, or open a read-only Git snapshot as a new in-memory project. **Architecture diff** compares those revisions, local branch tips (up to 200), and the current map. The left side supplies **Open snapshot**. Code Atlas reads local Git objects without checkout, staging or fetching. Parsing limits also apply to revisions.
+
+### Import measurements
+
+**Test coverage** reads LCOV, coverage.py JSON and Istanbul `coverage-final.json`. The percentage is the share of measured lines hit at least once. Multiple statements on one line count together. **Performance heatmap** reads Chrome or Node `.cpuprofile` self samples, or timing observations in milliseconds with one-based line numbers. The example below illustrates the import format.
+
+```json
+{"entries": [{"file": "checkout.py", "line": 7, "ms": 12.4}]}
+```
+
+Reports stay in the tab. Review file matches and use the same revision as your report. Gray means no matching measurement. Red indicates lower coverage or higher cost. Function ranges can overlap, so avoid summing nested results. Report import never executes profiling or test code.
+
+### Local tools
+
+Install [the VS Code extension](vscode/README.md) from **Code-Atlas.vsix** for VS Code or Insiders. In a trusted local folder, right-click a saved file and choose **Code Atlas: Map current symbol**. The extension passes the folder, file and line to the application. Select **Explore → Open in VS Code** in that watched tab to jump back to disk.
+
+**Ask about this project** searches symbols and displays source excerpts with links between declarations. It works with no model. For generated explanations, start a trusted local Ollama installation with a downloaded model, choose **Local model**, review the evidence, then select **Ask locally**. The local service sends the question and up to 14,000 characters of evidence to `127.0.0.1:11434`. It skips models advertised as remote. No model is bundled or automatically downloaded. Check the model's answer against source. Use plain search for sensitive projects if you do not control the local model service.
 
 ## Explore your code
 
@@ -169,6 +210,9 @@ The tests cover import targets, aliases, ambiguous and dynamic references, branc
 | `atlas/polyglot.py`, `atlas/polyrefs.py` | Tree-sitter parsing, declarations, file links and call resolution |
 | `atlas/polyflow.py`, `atlas/polydata.py`, `atlas/syntax.py` | Additional flow and data adapters, syntax navigation and token colors |
 | `atlas/walk.py`, `atlas/insights.py`, `atlas/live.py` | Bounded Python modeling, code health, dependency inventory, watched folders and Git |
+| `atlas/history.py`, `atlas/review.py`, `atlas/assistant.py` | Git snapshot reads, API sites, structural comparisons and optional loopback model access |
+| `web/surface.js`, `web/compare.js`, `web/reports.js` | Diagram views, change previews, project comparisons, imported measurements and evidence search |
+| `web/explore.js`, `web/board.js` | Tours, presentation, 3D navigation and editable diagrams |
 | `web/app.js`, `web/io.js`, `web/languages.js` | View state, imports and language picker |
 | `web/desk.js`, `web/studio.js` | Tabs, editor, refresh, workspaces, bookmarks, impact and focus |
 | `web/walkthrough.js`, `web/themes.js`, `web/export.js` | Path playback, appearance and diagram exports |
@@ -182,10 +226,15 @@ To add a bundled grammar, register its key, title and file patterns in `atlas/ca
 
 The project includes notices for [interface libraries and fonts](web/vendor/LICENSES.txt), [parser packages](web/vendor/PARSER-LICENSES.txt) and [Python](web/vendor/PYTHON-LICENSE.txt).
 
-### Optional Windows rebuild
+### Build packages
 
-Install PyInstaller 6 separately in the same environment. It is only needed to build the executable. From the source root, run the following command to create `dist/Code Atlas.exe`.
+Install PyInstaller 6 in the development environment. Build on the target operating system. On Windows, use a 64-bit Python and the .NET Framework 4 C# compiler. On macOS the script uses `ditto` and `hdiutil`. On Debian or Ubuntu it uses `dpkg-deb`.
 
 ```powershell
-.\.venv\Scripts\python.exe -m PyInstaller --onefile --windowed --name "Code Atlas" --icon atlas.ico --add-data "web:web" --add-data "example:example" --add-data "poly-example:poly-example" --collect-all tree_sitter_language_pack launch.py
+python -m pip install "pyinstaller>=6.11,<7"
+python release/build.py
 ```
+
+Outputs go to `dist/`. Windows produces a portable executable and per-user Setup. macOS targets a drag-to-Applications DMG. Linux targets a Debian package that installs `/usr/bin/code-atlas`. To build only the editor extension, run `python release/vsix.py`. These packages are unsigned.
+
+The [build workflow](.github/workflows/build.yml) runs tests on Windows, macOS and Ubuntu and saves build artifacts. It runs on pull requests, manual dispatch, pushes to main or develop, and version tags. Automatic release publication is disabled.

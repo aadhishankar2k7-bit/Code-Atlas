@@ -14,8 +14,10 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from atlas.assistant import ask
 from atlas.catalog import CATALOG
 from atlas.engine import project
+from atlas.history import inspect_session
 from atlas.live import Sessions
 from atlas.worker import AnalysisWorker
 
@@ -133,7 +135,13 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/watch":
                 self.output(LIVE.read(json.loads(payload)))
                 return
-            if self.path not in ("/api/analyze", "/api/detail", "/api/walk"):
+            if self.path == "/api/history":
+                self.output(inspect_session(LIVE, json.loads(payload)))
+                return
+            if self.path == "/api/assistant":
+                self.output(ask(json.loads(payload)))
+                return
+            if self.path not in ("/api/analyze", "/api/detail", "/api/walk", "/api/review"):
                 self.send_error(404)
                 return
             with LOCK:
@@ -174,11 +182,17 @@ def main():
     )
     parser.add_argument("--port", type=int, default=0, help="Loopback port (default: automatic)")
     parser.add_argument("--watch", type=Path, help="Open and monitor a local project directory")
+    parser.add_argument("--select", help="Relative source file to focus inside --watch")
+    parser.add_argument("--line", type=int, default=1, help="Focus a symbol at this line")
+    parser.add_argument("--editor", choices=("vscode", "vscode-insiders"), default="vscode")
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), Handler) as server:
         WORKER.open()
         if args.watch:
             server.initial = LIVE.register(args.watch)
+            server.initial["editorScheme"] = args.editor
+            if args.select:
+                server.initial.update(select=args.select.replace("\\", "/"), line=max(1, args.line))
         server.last_seen = time.monotonic()
         server.timeout = 2
         url = f"http://127.0.0.1:{server.server_port}/"

@@ -177,7 +177,8 @@ export function setupImport(load, watch) {
       option("restore", "Open workspace", "panels-top-left") +
       "<hr>" +
       option("sample", "Python example", "boxes") +
-      option("mixed", "Multilingual example", "layers");
+      option("mixed", "Multilingual example", "layers") +
+      option("api-example", "API example", "network");
     popup(
       $("#import"),
       choices,
@@ -186,6 +187,20 @@ export function setupImport(load, watch) {
         else if (choice === "watch") watch();
         else if (choice === "sample") load(null, "storefront");
         else if (choice === "mixed") load(null, "marketplace", "mixed");
+        else if (choice === "api-example")
+          load(
+            [
+              {
+                path: "client.ts",
+                text: 'export async function products() {\n  const response = await fetch("/products");\n  return response.json();\n}\n',
+              },
+              {
+                path: "routes.py",
+                text: 'from flask import Flask\n\napp = Flask(__name__)\n\n@app.get("/products")\ndef products():\n    return db.execute("SELECT id, price FROM products").fetchall()\n\ndef subtotal(price, qty):\n    result = price * qty\n    return max(0, result)\n\ndef line_cost(amount, count):\n    value = amount * count\n    return max(0, value)\n',
+              },
+            ],
+            "catalog",
+          );
         else $("#" + choice).click();
       },
       true,

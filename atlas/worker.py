@@ -19,9 +19,11 @@ def _run(connection):
                 break
             try:
                 data = json.loads(payload)
-                if action == "analyze":
+                if action in {"analyze", "review"}:
                     result = project(
-                        data["files"], progress=lambda name: connection.send(("file", name))
+                        data["files"],
+                        progress=lambda name: connection.send(("file", name)),
+                        review_only=action == "review",
                     )
                 elif action == "walk":
                     from .walk import walk

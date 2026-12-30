@@ -350,6 +350,7 @@ export function createDesk({ activate, capture, busy, failure, available }) {
   };
   return {
     load,
+    tabs,
     watch,
     editor,
     get current() {

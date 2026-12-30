@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from atlas import live
+from atlas.history import inspect_session
 
 
 class WatchTests(unittest.TestCase):
@@ -83,6 +84,17 @@ class WatchTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.poll()
         self.assertEqual(self.live.read(second)["name"], self.root.name)
+
+    def test_editor_paths_are_local_and_encoded(self):
+        self.write("has # sign.py", "pass")
+
+        def uri(path):
+            return inspect_session(self.live, {**self.session, "editor": path})["uri"]
+
+        self.assertTrue(uri("has # sign.py").endswith("has%20%23%20sign.py"))
+        for path in ("../outside.py", "unknown.py", "/tmp/code.py"):
+            with self.assertRaises(ValueError):
+                uri(path)
 
     def test_skips_links_outside_the_project(self):
         self.write("ok.py", "x=1")
@@ -212,6 +224,24 @@ class GitWatchTests(unittest.TestCase):
         # A commit alone changes the stamp, even if source bytes are identical.
         latest = self.live.read({**self.session, "stamp": poll["stamp"]})
         self.assertNotIn("added.ts", latest["git"]["changes"])
+
+    def test_timeline_snapshots_preserve_worktree(self):
+        self.commit({"a.py": b"x=1", "b.js": b"const value=42;"})
+        self.git("branch", "snapshot")
+        self.commit({"a.py": b"x=2"})
+        (self.root / "a.py").write_bytes(b"x=3")
+        index = (self.root / ".git" / "index").read_bytes()
+        log = inspect_session(self.live, self.session)
+        self.assertEqual(len(log["commits"]), 2)
+        item = next(b for b in log["branches"] if b["title"] == "snapshot")
+        self.assertEqual(item["oid"], log["commits"][1]["oid"])
+        snap = inspect_session(self.live, {**self.session, "oid": item["oid"]})
+        self.assertEqual(base64.b64decode(snap["files"][0]["bytes"]), b"x=1")
+        self.assertEqual((self.root / "a.py").read_bytes(), b"x=3")
+        self.assertEqual((self.root / ".git" / "index").read_bytes(), index)
+        for oid in ["HEAD", "--help", "9" * 40]:
+            with self.assertRaises(ValueError):
+                inspect_session(self.live, {**self.session, "oid": oid})
 
     def test_scriptless_diff_tracks_end_of_file_and_encodings(self):
         self.commit({"a.py": b"x=1\n", "b.ts": "let \u03b1=1;".encode("utf16")})

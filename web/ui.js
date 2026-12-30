@@ -125,6 +125,7 @@ document.addEventListener("keydown", (e) => {
 });
 export function dialog(title, body, variant = "") {
   const m = $("#modal");
+  m.onkeydown = null;
   $("#menu").hidden = true;
   m.className = variant;
   m.innerHTML =
