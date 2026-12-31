@@ -10,6 +10,8 @@ Download [the interactive sample](docs/Storefront.html) and open it in a browser
 
 ## Launch on Windows
 
+Download the [latest release](https://github.com/aadhishankar2k7-bit/Code-Atlas/releases/latest). Choose **Code-Atlas-Windows-x64.exe** for portable use or **Code-Atlas-Setup-Windows-x64.exe** for installation.
+
 Double-click **Code Atlas.exe** for portable use on 64-bit Windows. The unsigned executable includes Python, the parsers, examples and interface assets. It opens a desktop-style window in Microsoft Edge or Chrome, or tries your default browser. No installation or internet connection is needed.
 
 For a Start menu shortcut, run **Code Atlas Setup.exe** and select **Install**. It installs a per-user copy in `%LOCALAPPDATA%\Programs\Code Atlas`. Close Code Atlas and run Setup again to update or uninstall. Both Windows files are unsigned.
@@ -237,4 +239,4 @@ python release/build.py
 
 Outputs go to `dist/`. Windows produces a portable executable and per-user Setup. macOS targets a drag-to-Applications DMG. Linux targets a Debian package that installs `/usr/bin/code-atlas`. To build only the editor extension, run `python release/vsix.py`. These packages are unsigned.
 
-The [build workflow](.github/workflows/build.yml) runs tests on Windows, macOS and Ubuntu and saves build artifacts. It runs on pull requests, manual dispatch, pushes to main or develop, and version tags. Automatic release publication is disabled.
+The [build workflow](.github/workflows/build.yml) runs tests on Windows, macOS and Ubuntu and saves build artifacts. It runs on pull requests, manual dispatch, pushes to main or develop, and version tags. The `v1.1.0` tag publishes the [release packages](release/1.1.0.md) with SHA-256 checksums after all three builds pass.

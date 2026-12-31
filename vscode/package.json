@@ -3,7 +3,7 @@
   "displayName": "Code Atlas",
   "publisher": "code-atlas-local",
   "description": "Open the active file and symbol in the offline Code Atlas workspace.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "icon": "icon.png",
   "engines": {
     "vscode": "^1.85.0"

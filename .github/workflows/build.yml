@@ -40,3 +40,40 @@ jobs:
             dist/*.deb
             dist/*.exe
             dist/*.vsix
+
+  release:
+    needs: package
+    if: github.event_name == 'push' && github.ref == 'refs/tags/v1.1.0'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          pattern: Code-Atlas-*
+      - name: Check packages and generate SHA-256 checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir assets
+          cp packages/Code-Atlas-Windows-X64/'Code Atlas.exe' assets/Code-Atlas-Windows-x64.exe
+          cp packages/Code-Atlas-Windows-X64/'Code Atlas Setup.exe' assets/Code-Atlas-Setup-Windows-x64.exe
+          cp packages/Code-Atlas-Windows-X64/Code-Atlas.vsix assets/
+          cp packages/Code-Atlas-Linux-X64/Code-Atlas-amd64.deb assets/
+          cp packages/Code-Atlas-macOS-*/Code-Atlas.dmg assets/
+          cd assets
+          for file in *; do test -s "$file"; done
+          unzip -tq Code-Atlas.vsix
+          dpkg-deb --info Code-Atlas-amd64.deb
+          sha256sum *.exe *.vsix *.deb *.dmg > SHA256SUMS.txt
+      - name: Publish Code Atlas 1.1.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" assets/* --verify-tag --draft \
+            --title "Code Atlas 1.1.0" --notes-file release/1.1.0.md
+          gh release edit "$GITHUB_REF_NAME" --draft=false --latest

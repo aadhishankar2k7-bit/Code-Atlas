@@ -52,7 +52,7 @@ def linux():
         )
         (root / "DEBIAN/control").write_text(
             f"""Package: code-atlas
-Version: 1.0.0
+Version: 1.1.0
 Architecture: {machine}
 Maintainer: Code Atlas
 Section: devel
@@ -83,7 +83,7 @@ def apple():
         run(
             "hdiutil",
             "create",
-            "-overwrite",
+            "-ov",
             "-volname",
             NAME,
             "-srcfolder",
@@ -92,6 +92,7 @@ def apple():
             "UDZO",
             DIST / "Code-Atlas.dmg",
         )
+        run("hdiutil", "verify", DIST / "Code-Atlas.dmg")
 
 
 def build():
