@@ -24,6 +24,10 @@ import { list, annotate, compareFile, packages, gitGraph, slice } from "./studio
 import { startWalk, stopWalk } from "./walkthrough.js";
 import { applyTheme, appearance } from "./themes.js";
 import { exportGraph } from "./export.js";
+import { compare, simulate, history as timeline } from "./compare.js";
+import { ask, heat, evidence } from "./reports.js";
+import { space, tour } from "./explore.js";
+import { board } from "./board.js";
 
 let project,
   tree,
@@ -119,11 +123,17 @@ async function activate(t, page, refresh) {
   opened = t.opened ??= new Set(
     tree.dirs.size < 25 ? ["root", ...[...tree.dirs.values()].map((d) => d.id)] : ["root"],
   );
-  const first = rank(project.architecture);
+  let first = rank(project.architecture);
+  if (!page && t.watch?.select) {
+    const { select, line } = t.watch;
+    first = atLine(select, line) || first;
+    delete t.watch.select;
+  }
   if (first && !page) opened.add("file:" + first.file);
   if (!refresh) $("#tree").scrollTop = 0;
   $("#deep").classList.toggle("on", !!t.deep);
   if (page) await restore(page);
+  else if (first?.kind === "file") await change("project", first, [], 0, {});
   else if (
     project.architecture.nodes.length === 1 &&
     first?.kind === "module" &&
@@ -378,6 +388,7 @@ function update() {
 }
 function panels() {
   const n = graph.nodes.find((n) => n.id === state.selected);
+  breadcrumbs(n);
   if (n && !isDetail() && !n.members && !n.gitOnly) remember(n);
   const lang = project.languages[n?.file || scope?.file];
   const count = new Set(Object.values(project.languages)).size;
@@ -733,7 +744,116 @@ function changes() {
     ),
   );
 }
+function atLine(file, line) {
+  return (
+    project.architecture.nodes
+      .filter((n) => n.file === file && n.kind !== "module" && n.line <= line && n.end >= line)
+      .sort((a, b) => a.end - a.line - (b.end - b.line))[0] ||
+    project.project.nodes.find((n) => n.file === file)
+  );
+}
+function breadcrumbs(n) {
+  const nav = $("#crumbs");
+  nav.replaceChildren();
+  nav.hidden = !n?.file;
+  if (nav.hidden) return;
+  const file = project.project.nodes.find((f) => f.file === n.file);
+  function item(label, fn) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.title = label;
+    b.onclick = fn;
+    if (nav.childElementCount) nav.append("›");
+    nav.append(b);
+  }
+  item(tab.name, () => change("project", file));
+  if (!file) return;
+  item(file.file, () => drillFile(file));
+  const symbol = isDetail() ? scope : n;
+  if (symbol?.file === file.file && symbol.kind !== "file") {
+    const parents = [];
+    for (
+      let s = tree.entries.get(symbol.parent);
+      s && s.kind !== "file";
+      s = tree.entries.get(s.parent)
+    )
+      parents.unshift(s);
+    for (const s of [...parents, symbol]) item(s.label, () => jump(s));
+  }
+  if (isDetail()) item(view + " · " + n.line, () => locate(n.id));
+  nav.scrollLeft = nav.scrollWidth;
+}
+async function drillFile(file) {
+  await change("project", file);
+  drill(file.id);
+}
+async function openVSCode(ctx) {
+  const n = ctx.n;
+  if (!ctx.tab.watch || !n?.file || n.gitOnly)
+    return notify("Watch a folder and select a file or symbol on disk first.");
+  const { uri } = await request("history", { token: ctx.tab.watch.token, editor: n.file });
+  if (uri.startsWith("vscode://file/"))
+    location.href =
+      (ctx.tab.watch.editorScheme === "vscode-insiders"
+        ? uri.replace("vscode:", "vscode-insiders:")
+        : uri) +
+      ":" +
+      (n.line || 1);
+}
+const extra = [
+  ["tour", "Codebase tour", "route", (ctx) => tour(ctx)],
+  ["present", "Presentation", "presentation", (ctx) => tour(ctx, true)],
+  ["space", "3D view", "box", space],
+  ["board", "Diagram board", "panels-top-left", board],
+  ["compare", "Compare projects or functions", "columns-2", compare],
+  ["simulate", "Change simulator", "flask-conical", simulate],
+  ["history", "Time Machine", "history", (ctx) => timeline(ctx, false)],
+  ["branches", "Architecture diff", "git-compare", (ctx) => timeline(ctx, true)],
+  ["api", "API explorer", "network", (ctx) => evidence(ctx, false)],
+  ["duplicates", "Duplicate bodies", "copy", (ctx) => evidence(ctx, true)],
+  ["coverage", "Test coverage", "circle-check", (ctx) => heat(ctx, true)],
+  ["profile", "Performance heatmap", "activity", (ctx) => heat(ctx, false)],
+  ["ask", "Ask about this project", "messages-square", ask],
+  ["vscode", "Open in VS Code", "square-arrow-out-up-right", openVSCode],
+];
+async function useTool(id) {
+  const context = {
+    tab,
+    view,
+    graph,
+    n: current(),
+    tabs: desk.tabs,
+    load: desk.load,
+    watch: desk.watch,
+    jump,
+    reveal,
+    locate: (n) => {
+      const target = atLine(n.file, n.line);
+      if (target) jump(target);
+      sourceFile(n.file, project.sources[n.file], { line: n.line, end: n.end || n.line });
+    },
+  };
+  try {
+    await extra.find((v) => v[0] === id)[3](context);
+  } catch (e) {
+    const status = $("dialog[open] .rfoot");
+    if (status) status.textContent = e.message;
+    else failure(e);
+  }
+}
 function tools() {
+  $("#explore").onclick = () =>
+    popup(
+      $("#explore"),
+      extra
+        .map(
+          ([id, label, symbol], i) =>
+            ([4, 8, 12].includes(i) ? "<hr>" : "") + option(id, label, symbol),
+        )
+        .join(""),
+      useTool,
+      true,
+    );
   $("#deep").onclick = () => {
     tab.deep = !tab.deep;
     $("#deep").classList.toggle("on", tab.deep);
@@ -794,6 +914,7 @@ function tools() {
   $("#commands").onclick = () => {
     if (!project) return;
     const commands = [
+      ...extra.map(([id, title]) => [title, () => useTool(id)]),
       ["Open folder", () => $("#folder").click(), "Ctrl O"],
       ["Watch folder with Git", () => desk.watch()],
       ["Import files", () => $("#files").click()],

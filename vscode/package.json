@@ -1,0 +1,56 @@
+{
+  "name": "code-atlas-local",
+  "displayName": "Code Atlas",
+  "publisher": "code-atlas-local",
+  "description": "Open the active file and symbol in the offline Code Atlas workspace.",
+  "version": "1.0.0",
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "title": "Code Atlas: Map current symbol",
+        "command": "codeAtlas.open",
+        "enablement": "resourceScheme == file"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "codeAtlas.open",
+          "when": "resourceScheme == file",
+          "group": "navigation@85"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Code Atlas",
+      "properties": {
+        "codeAtlas.executable": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Absolute path to the trusted Code Atlas executable. Pick it on first use if it is not installed."
+        }
+      }
+    }
+  }
+}

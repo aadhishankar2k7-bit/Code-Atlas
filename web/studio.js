@@ -1,4 +1,5 @@
 import { $, $$, dialog, esc, icon, icons, capital, notify } from "./ui.js";
+import { validBoard } from "./board.js";
 
 export function download(name, text) {
   const href = URL.createObjectURL(new Blob([text], { type: "application/octet-stream" }));
@@ -191,6 +192,7 @@ function subgraph(graph, ids) {
 export function saveWorkspace(tab, page) {
   const snapshot = {
     version: 1,
+    board: tab.board,
     name: tab.name,
     files: sourceFiles(tab),
     notes: [...tab.notes],
@@ -260,6 +262,6 @@ export async function readWorkspace(file) {
   return {
     name: data.name,
     files: data.files,
-    restore: { notes, layouts, style, page: data.page },
+    restore: { notes, layouts, style, page: data.page, board: validBoard(data.board) },
   };
 }

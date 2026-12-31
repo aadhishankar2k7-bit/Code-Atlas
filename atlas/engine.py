@@ -81,7 +81,7 @@ def filename(name):
     return str(path)
 
 
-def project(files, language=None, progress=None):
+def project(files, language=None, progress=None, *, review_only=False):
     if not isinstance(files, list) or not 0 < len(files) <= MAX_FILES:
         raise ValueError(f"Choose between 1 and {MAX_FILES} source files.")
     trees, sources, issues = {}, {}, []
@@ -154,6 +154,10 @@ def project(files, language=None, progress=None):
             raise ValueError("Too many syntax elements. Choose a smaller subfolder.")
     if progress:
         progress(None)
+    if review_only:
+        from .review import review
+
+        return review(trees, roots, languages)
     graphs = PythonAdapter.analyze(trees, sources)
     if roots:
         more = polyglot.analyze(roots, {path: languages[path] for path in roots}, sources)

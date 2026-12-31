@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="studio.css" />
     <link rel="stylesheet" href="walkthrough.css" />
     <link rel="stylesheet" href="themes.css" />
+    <link rel="stylesheet" href="review.css" />
     <script src="vendor/d3.min.js" defer></script>
     <script src="vendor/dagre.min.js" defer></script>
     <script src="vendor/lucide.min.js" defer></script>
@@ -51,6 +52,9 @@
       </button>
       <button id="git" title="Git changes">
         <i data-lucide="git-branch"></i><span>Changes</span>
+      </button>
+      <button id="explore" title="Explore project">
+        <i data-lucide="compass"></i><span>Explore</span><i data-lucide="chevron-down"></i>
       </button>
       <button id="health" title="Code health">
         <i data-lucide="activity"></i><span>Health</span>
@@ -200,6 +204,7 @@
       <span class="divider"></span>
       <span id="totals"></span>
       <button id="warnings" hidden></button>
+      <nav id="crumbs" aria-label="Location" hidden></nav>
       <div class="spacer"></div>
       <button id="map-toggle" title="Toggle minimap (M)"><i data-lucide="map"></i></button>
       <button id="help"><i data-lucide="keyboard"></i><span>Shortcuts</span></button>

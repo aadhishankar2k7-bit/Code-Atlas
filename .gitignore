@@ -2,6 +2,12 @@
 *.atlas
 *.exe
 *.zip
+*.vsix
+*.msi
+*.deb
+*.dmg
+*.app/
+*.atlasboard
 .env
 .env.*
 !.env.example
